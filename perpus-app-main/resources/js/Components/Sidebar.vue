@@ -30,6 +30,13 @@ import { Link } from '@inertiajs/vue3';
             >
                 Data Buku
             </Link>
+
+            <Link
+                href="/members"
+                class="block hover:text-gray-300"
+            >
+                Data Anggota
+            </Link>
         </nav>
     </aside>
 </template>
