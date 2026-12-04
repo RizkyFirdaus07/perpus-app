@@ -24,8 +24,40 @@ class BookController extends Controller
 
         return inertia('Books/Index', [
             'books'  => $books,
-            'search' => $request->search, // dikirim balik agar kotak pencarian tetap terisi
+            'search' => $request->search,
         ]);
+    }
+
+    /** Endpoint JSON untuk live search buku. */
+    public function search(Request $request)
+    {
+        $kataKunci = trim($request->query('q', ''));
+
+        $books = Book::where(function ($query) use ($kataKunci) {
+            $query->where('kode_buku', 'like', "%{$kataKunci}%")
+                ->orWhere('judul', 'like', "%{$kataKunci}%")
+                ->orWhere('penulis', 'like', "%{$kataKunci}%")
+                ->orWhere('penerbit', 'like', "%{$kataKunci}%");
+        })
+            ->latest()
+            ->limit(10)
+            ->get(['id', 'kode_buku', 'judul', 'penulis', 'penerbit', 'tahun_terbit', 'stok']);
+
+        return response()->json($books);
+    }
+
+    /** Memeriksa ketersediaan kode buku secara realtime. */
+    public function cekKode(Request $request)
+    {
+        $kode = trim($request->query('kode_buku', ''));
+        $abaikan = $request->query('abaikan');
+
+        $query = Book::where('kode_buku', $kode);
+        if ($abaikan) {
+            $query->where('id', '!=', $abaikan);
+        }
+
+        return response()->json(['tersedia' => $kode !== '' && !$query->exists()]);
     }
 
     public function create()

@@ -23,6 +23,36 @@ class MemberController extends Controller
         ]);
     }
 
+    /** Endpoint JSON untuk live search anggota. */
+    public function search(Request $request)
+    {
+        $kataKunci = trim($request->query('q', ''));
+
+        $members = Member::where(function ($query) use ($kataKunci) {
+            $query->where('nama', 'like', "%{$kataKunci}%")
+                ->orWhere('nis_nim', 'like', "%{$kataKunci}%");
+        })
+            ->latest()
+            ->limit(10)
+            ->get(['id', 'nama', 'nis_nim', 'no_hp', 'foto']);
+
+        return response()->json($members);
+    }
+
+    /** Memeriksa NIS/NIM dan mengecualikan anggota yang sedang diedit. */
+    public function cekNis(Request $request)
+    {
+        $nisNim = trim($request->query('nis_nim', ''));
+        $abaikan = $request->query('abaikan');
+
+        $query = Member::where('nis_nim', $nisNim);
+        if ($abaikan) {
+            $query->where('id', '!=', $abaikan);
+        }
+
+        return response()->json(['tersedia' => $nisNim !== '' && !$query->exists()]);
+    }
+
     public function create()
     {
         return inertia('Members/Create');
