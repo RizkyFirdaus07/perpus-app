@@ -75,14 +75,14 @@ onBeforeUnmount(() => {
         <p v-if="pesanError" class="mb-3 text-sm text-red-600">{{ pesanError }}</p>
 
         <div class="overflow-hidden rounded-lg bg-white shadow-sm">
-            <table class="w-full text-left text-sm">
-                <thead class="bg-gray-50 text-gray-700"><tr><th class="px-4 py-3">Kode</th><th class="px-4 py-3">Judul</th><th class="px-4 py-3">Pengarang</th><th class="px-4 py-3">Penerbit</th><th class="px-4 py-3">Tahun</th><th class="px-4 py-3">Stok</th><th class="px-4 py-3">Aksi</th></tr></thead>
+            <table class="w-full border-collapse text-left text-sm">
+                <thead class="bg-gray-50 text-gray-700"><tr><th class="border px-4 py-3">Kode</th><th class="border px-4 py-3">Judul</th><th class="border px-4 py-3">Pengarang</th><th class="border px-4 py-3">Penerbit</th><th class="border px-4 py-3">Tahun</th><th class="border px-4 py-3">Stok</th><th class="border px-4 py-3">Aksi</th></tr></thead>
                 <tbody>
-                    <tr v-for="book in daftarBuku" :key="book.id" class="border-t">
-                        <td class="px-4 py-3">{{ book.kode_buku }}</td><td class="px-4 py-3">{{ book.judul }}</td><td class="px-4 py-3">{{ book.penulis }}</td><td class="px-4 py-3">{{ book.penerbit ?? '-' }}</td><td class="px-4 py-3">{{ book.tahun_terbit ?? '-' }}</td><td class="px-4 py-3">{{ book.stok }}</td>
-                        <td class="px-4 py-3"><div class="flex gap-3"><Link :href="route('books.edit', book.id)" class="font-medium text-blue-600 hover:underline">Edit</Link><button type="button" class="font-medium text-red-600 hover:underline" @click="hapus(book)">Hapus</button></div></td>
+                    <tr v-for="book in daftarBuku" :key="book.id" class="border-t hover:bg-gray-50">
+                        <td class="border px-4 py-3">{{ book.kode_buku }}</td><td class="border px-4 py-3">{{ book.judul }}</td><td class="border px-4 py-3">{{ book.penulis }}</td><td class="border px-4 py-3">{{ book.penerbit ?? '-' }}</td><td class="border px-4 py-3">{{ book.tahun_terbit ?? '-' }}</td><td class="border px-4 py-3">{{ book.stok }}</td>
+                        <td class="border px-4 py-3"><div class="flex gap-3"><Link :href="route('books.edit', book.id)" class="font-medium text-blue-600 hover:underline">Edit</Link><button type="button" class="font-medium text-red-600 hover:underline" @click="hapus(book)">Hapus</button></div></td>
                     </tr>
-                    <tr v-if="daftarBuku.length === 0"><td colspan="7" class="px-4 py-6 text-center text-gray-500">Tidak ada buku yang ditemukan.</td></tr>
+                    <tr v-if="daftarBuku.length === 0"><td colspan="7" class="border px-4 py-6 text-center text-gray-500">Tidak ada buku yang ditemukan.</td></tr>
                 </tbody>
             </table>
         </div>
