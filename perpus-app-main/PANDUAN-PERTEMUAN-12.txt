@@ -1,0 +1,44 @@
+PANDUAN MENJALANKAN PERPUS-APP (PERTEMUAN 10-12)
+
+FITUR YANG SUDAH DIGABUNGKAN
+- Fitur AJAX pencarian/validasi Pertemuan 10 yang sudah ada di proyek tetap dipertahankan.
+- Fitur transaksi peminjaman dan pengurangan stok Pertemuan 11 tetap dipertahankan.
+- Pengembalian buku dengan route PATCH.
+- Denda otomatis Rp1.000 per hari keterlambatan, dihitung ulang di server dan disimpan saat pengembalian.
+- Stok buku bertambah satu setelah pengembalian berhasil; pengembalian ganda ditolak.
+- Dashboard empat kartu ringkasan dan grafik batang peminjaman enam bulan dengan Chart.js.
+- Zona waktu aplikasi diatur ke Asia/Jakarta.
+
+CATATAN STRUKTUR DATABASE
+Pada ZIP sumber, tabel loans sudah memiliki kolom tanggal_kembali dan migration terpisah untuk status.
+Karena itu migration baru hanya menambahkan kolom denda. Jangan membuat migration duplikat dan JANGAN
+menjalankan php artisan migrate:fresh karena dapat menghapus data.
+
+CARA MENJALANKAN DI LARAGON
+1. Ekstrak ZIP ke C:\laragon\www\perpus-app-main.
+2. Buka folder proyek di VS Code.
+3. Pastikan file .env tersedia dan konfigurasi database sesuai proyek Anda.
+4. Terminal 1: composer install
+5. Jika .env belum ada, salin .env.example menjadi .env, lalu jalankan:
+   php artisan key:generate
+6. Jalankan migration tambahan dengan aman:
+   php artisan migrate
+   (Jangan gunakan migrate:fresh.)
+7. Terminal 2: npm install
+   Perintah ini akan memasang Chart.js sesuai package.json dan memperbarui package-lock.json.
+8. Terminal 3: php artisan serve
+9. Terminal 4: npm run dev
+10. Buka http://127.0.0.1:8000 lalu login. Periksa menu Peminjaman dan Dashboard.
+
+PENGUJIAN
+- Buat peminjaman baru, pastikan stok buku berkurang satu.
+- Kembalikan buku tepat waktu: denda Rp0 dan stok bertambah satu.
+- Uji keterlambatan lima hari: denda Rp5.000.
+- Coba kembalikan transaksi yang sama lagi: sistem harus menolak dan stok tidak bertambah lagi.
+- Periksa Dashboard: empat kartu dan grafik enam bulan harus tampil.
+
+CATATAN PEMERIKSAAN
+Route loans.kembalikan dan route dashboard sudah diperiksa dengan php artisan route:list.
+Pemeriksaan migration pada lingkungan pembuat ZIP tidak dapat dijalankan karena ekstensi driver SQLite
+pada lingkungan tersebut tidak tersedia. Jalankan php artisan migrate di Laragon setelah memastikan
+koneksi database lokal Anda benar.

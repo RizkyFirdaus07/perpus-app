@@ -85,4 +85,53 @@ class LoanController extends Controller
         return redirect()->route('loans.index')
             ->with('success', 'Peminjaman berhasil disimpan. Stok buku berkurang 1.');
     }
+
+    /**
+     * Mengembalikan buku, menyimpan denda final, dan menambah stok secara atomik.
+     */
+    public function kembalikan(Loan $loan)
+    {
+        $hasil = DB::transaction(function () use ($loan) {
+            // Kunci transaksi untuk mencegah pengembalian ganda secara bersamaan.
+            $loanTerkunci = Loan::whereKey($loan->id)->lockForUpdate()->firstOrFail();
+
+            if ($loanTerkunci->status === 'dikembalikan' || $loanTerkunci->tanggal_kembali) {
+                return ['error' => 'Buku ini sudah dikembalikan sebelumnya.'];
+            }
+
+            // Hitung di server sebelum mengisi tanggal_kembali.
+            $hariTerlambat = $loanTerkunci->hari_terlambat;
+            $denda = $hariTerlambat * Loan::DENDA_PER_HARI;
+
+            $loanTerkunci->update([
+                'status' => 'dikembalikan',
+                'tanggal_kembali' => today()->toDateString(),
+                'denda' => $denda,
+            ]);
+
+            // Kunci dan tambahkan stok buku tepat satu kali.
+            $book = Book::whereKey($loanTerkunci->book_id)->lockForUpdate()->first();
+            if ($book) {
+                $book->increment('stok');
+            }
+
+            return [
+                'hari_terlambat' => $hariTerlambat,
+                'denda' => $denda,
+            ];
+        });
+
+        if (isset($hasil['error'])) {
+            return back()->withErrors(['loan' => $hasil['error']]);
+        }
+
+        $pesan = 'Buku berhasil dikembalikan. Stok buku bertambah 1.';
+        if ($hasil['denda'] > 0) {
+            $pesan .= ' Terlambat '.$hasil['hari_terlambat'].' hari, denda Rp'
+                .number_format($hasil['denda'], 0, ',', '.').'.';
+        }
+
+        return back()->with('success', $pesan);
+    }
+
 }
